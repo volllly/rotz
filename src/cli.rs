@@ -132,6 +132,23 @@ pub struct InstallRaw {
   pub(crate) skip_all_dependencies: bool,
 }
 
+#[derive(Debug, Args, Bake, Clone)]
+#[cfg_attr(test, derive(Dummy, PartialEq, Eq))]
+#[baked(name = "Unlink", derive(Debug))]
+pub struct UnlinkRaw {
+  #[clap(flatten)]
+  #[baked(type = "Vec<String>", map_fn(bake = "|l| l.dots.add_root().dots"))]
+  pub(crate) dots: Dots,
+
+  #[clap(long, short)]
+  /// Instead of deleting the destination path, replaces each symlink with a direct copy of the source file from the dotfiles repository
+  pub(crate) with_copy: bool,
+
+  #[clap(long, short = 'f')]
+  /// Force removal even if destination files do not match the expected state
+  pub(crate) force: bool,
+}
+
 #[derive(Subcommand, Debug, Clone)]
 #[cfg_attr(test, derive(Dummy, PartialEq, Eq))]
 pub enum Command {
@@ -151,6 +168,12 @@ pub enum Command {
   Link {
     #[clap(flatten)]
     link: LinkRaw,
+  },
+
+  /// Unlinks dotfiles from the filesystem
+  Unlink {
+    #[clap(flatten)]
+    unlink: UnlinkRaw,
   },
 
   /// Installs applications using the provided commands
